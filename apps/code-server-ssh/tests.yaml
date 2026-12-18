@@ -42,6 +42,18 @@ commandTests:
         cat "$dir/log" >&2
         exit 1
     expectedOutput: ["1000"]
+  - name: the entrypoint makes a host key once and the config loads
+    command: sh
+    args:
+      - -ec
+      - |
+        key=/home/coder/.local/state/code-server-ssh/ssh_host_ed25519_key
+        /usr/local/bin/code-server-ssh -t
+        first=$(ssh-keygen -lf "$key")
+        /usr/local/bin/code-server-ssh -t
+        test "$first" = "$(ssh-keygen -lf "$key")"
+        stat -c %a "$key"
+    expectedOutput: ["600"]
   - name: no host keys are baked into the image
     command: sh
     args: ["-c", "! ls /etc/ssh/ssh_host_*"]

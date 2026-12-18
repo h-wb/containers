@@ -1,7 +1,9 @@
 Port 2222
 PidFile none
-HostKey /run/code-server-ssh/ssh_host_ed25519_key
-AuthorizedKeysFile /run/code-server-ssh/authorized_keys
+HostKey /home/coder/.local/state/code-server-ssh/ssh_host_ed25519_key
+AuthorizedKeysFile /etc/code-server-ssh/authorized_keys
+# The file is a read-only Kubernetes mount whose folder is world-writable.
+StrictModes no
 AllowUsers coder
 PermitRootLogin no
 AuthenticationMethods publickey

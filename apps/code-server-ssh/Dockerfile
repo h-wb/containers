@@ -9,6 +9,7 @@ RUN apt-get update \
     && usermod --password '*' coder
 
 COPY sshd_config /etc/ssh/sshd_config
+COPY --chmod=0755 entrypoint.sh /usr/local/bin/code-server-ssh
 USER 1000:1000
 EXPOSE 2222
-ENTRYPOINT ["/usr/bin/dumb-init", "--", "/usr/sbin/sshd", "-D", "-e"]
+ENTRYPOINT ["/usr/bin/dumb-init", "--", "/usr/local/bin/code-server-ssh"]
