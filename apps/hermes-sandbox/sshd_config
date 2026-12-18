@@ -1,0 +1,27 @@
+# Non-root sshd: it can only log in as the user it runs as, agent. Key auth
+# only, no forwarding: a place to run commands, not a jump host.
+Port 2222
+PidFile none
+HostKey /etc/hermes-sandbox/ssh/ssh_host_ed25519_key
+AuthorizedKeysFile /etc/hermes-sandbox/ssh/authorized_keys
+# Secret volumes are world-writable tmpfs directories, which StrictModes rejects.
+StrictModes no
+
+AllowUsers agent
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+AllowTcpForwarding no
+GatewayPorts no
+PermitTunnel no
+PermitUserEnvironment no
+X11Forwarding no
+AcceptEnv LANG LC_*
+
+Subsystem sftp internal-sftp
+LogLevel INFO

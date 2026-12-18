@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1
+# The shell Hermes Agent runs its terminal, file and code tools in, over SSH
+# (h-wb/home-ops kubernetes/apps/main/llm/hermes-sandbox). No secrets live in
+# the image: the host key and authorized_keys are mounted at runtime.
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+
+ARG VERSION
+
+# The password is '*', not the locked '!': sshd refuses key logins to a locked account.
+RUN apt-get -o Acquire::Retries=3 update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+        bash \
+        ca-certificates \
+        file \
+        git \
+        jq \
+        less \
+        openssh-server \
+        procps \
+        python-is-python3 \
+        python3 \
+        python3-venv \
+        ripgrep \
+        tar \
+        unzip \
+        xz-utils \
+    && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* \
+    && useradd --uid 1000 --user-group --create-home --home-dir /home/agent --shell /bin/bash agent \
+    && usermod --password '*' agent \
+    && mkdir -p /etc/hermes-sandbox/ssh
+
+COPY sshd_config /etc/ssh/sshd_config
+
+USER 1000:1000
+WORKDIR /home/agent
+EXPOSE 2222
+CMD ["/usr/sbin/sshd", "-D", "-e"]

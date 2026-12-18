@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/GoogleContainerTools/container-structure-test/main/schema/v2.0.0.json
+schemaVersion: 2.0.0
+metadataTest:
+  user: "1000:1000"
+  exposedPorts: ["2222"]
+  cmd: ["/usr/sbin/sshd", "-D", "-e"]
+commandTests:
+  - name: python3 runs
+    command: python3
+    args: ["-c", "import json, sqlite3, ssl, venv; print('ok')"]
+    expectedOutput: ["ok"]
+  - name: the tools Hermes uses are present
+    command: bash
+    args: ["-c", "command -v git jq rg tar scp ssh-keygen"]
+  - name: sshd accepts its config as the agent user
+    setup:
+      - ["mkdir", "-p", "/tmp/k"]
+      - ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", "/tmp/k/key"]
+    command: /usr/sbin/sshd
+    args: ["-t", "-h", "/tmp/k/key"]
+  - name: no host keys are baked in
+    command: bash
+    args: ["-c", "! ls /etc/ssh/ssh_host_*"]
+  - name: agent is uid 1000 with bash
+    command: bash
+    args: ["-c", "getent passwd agent | cut -d: -f3,6,7"]
+    expectedOutput: ["1000:/home/agent:/bin/bash"]
