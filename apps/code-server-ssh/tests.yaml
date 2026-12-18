@@ -1,0 +1,51 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/GoogleContainerTools/container-structure-test/main/schema/v2.0.0.json
+schemaVersion: 2.0.0
+metadataTest:
+  user: "1000:1000"
+  exposedPorts: ["2222"]
+commandTests:
+  - name: SSH rejects an unknown key and gives coder a PTY with the right key
+    command: sh
+    args:
+      - -ec
+      - |
+        dir=$(mktemp -d /home/coder/ssh-test.XXXXXX)
+        ssh-keygen -q -t ed25519 -N '' -f "$dir/host"
+        ssh-keygen -q -t ed25519 -N '' -f "$dir/client"
+        ssh-keygen -q -t ed25519 -N '' -f "$dir/unknown"
+        printf '[127.0.0.1]:2222 %s\n' "$(cat "$dir/host.pub")" > "$dir/known_hosts"
+        /usr/sbin/sshd -T -h "$dir/host" > "$dir/config"
+        grep -Fx 'authenticationmethods publickey' "$dir/config"
+        grep -Fx 'passwordauthentication no' "$dir/config"
+        grep -Fx 'permitrootlogin no' "$dir/config"
+        grep -Fx 'disableforwarding yes' "$dir/config"
+        /usr/sbin/sshd -De -h "$dir/host" -o ListenAddress=127.0.0.1 \
+          -o "AuthorizedKeysFile=$dir/client.pub" > "$dir/log" 2>&1 &
+        pid=$!
+        trap 'kill "$pid" 2>/dev/null || true; rm -rf "$dir"' EXIT
+        login() {
+          ssh -tt -F /dev/null -p 2222 -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$dir/known_hosts" "$@"
+        }
+        for attempt in 1 2 3 4 5; do
+          if login -i "$dir/client" coder@127.0.0.1 'test -t 0 && id -u'; then
+            if login -i "$dir/unknown" coder@127.0.0.1 true > "$dir/denied" 2>&1; then
+              echo 'Unknown key unexpectedly accepted' >&2
+              exit 1
+            fi
+            grep -F 'Permission denied (publickey)' "$dir/denied"
+            exit 0
+          fi
+          sleep 1
+        done
+        cat "$dir/log" >&2
+        exit 1
+    expectedOutput: ["1000"]
+  - name: no host keys are baked into the image
+    command: sh
+    args: ["-c", "! ls /etc/ssh/ssh_host_*"]
+  - name: coder uses the editor home and UID
+    command: sh
+    args: ["-c", "getent passwd coder | cut -d: -f3,6"]
+    expectedOutput: ["1000:/home/coder"]
