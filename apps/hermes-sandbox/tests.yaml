@@ -12,7 +12,7 @@ commandTests:
     expectedOutput: ["ok"]
   - name: the tools Hermes uses are present
     command: bash
-    args: ["-c", "command -v git jq rg tar scp ssh-keygen"]
+    args: ["-c", "command -v git jq rg tar scp ssh-keygen pdftotext pdfinfo pdftoppm"]
   - name: sshd accepts its config as the agent user
     setup:
       - ["mkdir", "-p", "/tmp/k"]
