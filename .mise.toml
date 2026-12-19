@@ -4,12 +4,12 @@ GOSS_OPTS = "--retry-timeout 60s --sleep 1s"
 GOSS_PATH = "{{config_root}}/.bin/goss/goss"
 
 [tools]
-"aqua:casey/just" = "1.42.4"
-"aqua:cli/cli" = "2.79.0"
-"aqua:evilmartians/lefthook" = "1.13.0"
-"aqua:GoogleContainerTools/container-structure-test" = "1.19.3"
+"aqua:casey/just" = "1.59.0"
+"aqua:cli/cli" = "2.107.0"
+"aqua:evilmartians/lefthook" = "1.13.6"
+"aqua:GoogleContainerTools/container-structure-test" = "1.22.1"
 "aqua:jqlang/jq" = "1.8.1"
-"aqua:mikefarah/yq" = "4.47.2"
+"aqua:mikefarah/yq" = "4.55.1"
 
 [hooks]
 postinstall = [
