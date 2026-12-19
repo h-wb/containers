@@ -16,6 +16,7 @@ RUN apt-get -o Acquire::Retries=3 update \
         jq \
         less \
         openssh-server \
+        poppler-utils \
         procps \
         python-is-python3 \
         python3 \
