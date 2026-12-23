@@ -5,6 +5,8 @@ APP="${1:?}"
 IMAGE="${2:?}"
 
 if [[ -x "$(command -v container-structure-test)" ]]; then
+    # Its Docker client defaults to API 1.32, which current Docker refuses.
+    export DOCKER_API_VERSION="${DOCKER_API_VERSION:-$(docker version --format '{{.Server.APIVersion}}')}"
     container-structure-test test --image "${IMAGE}" --pull --config "./apps/${APP}/tests.yaml"
 elif [[ -x "$(command -v goss)" && -x "$(command -v dgoss)" ]]; then
     export GOSS_FILE="./apps/${APP}/tests.yaml"
