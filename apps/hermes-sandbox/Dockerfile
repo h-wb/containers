@@ -6,6 +6,7 @@ FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91
 
 ARG VERSION
 
+# /opt/data is the gateway's HOME: Hermes v1.1.1 expands ~ there before reading in the sandbox.
 # The password is '*', not the locked '!': sshd refuses key logins to a locked account.
 RUN apt-get -o Acquire::Retries=3 update \
     && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
@@ -28,7 +29,9 @@ RUN apt-get -o Acquire::Retries=3 update \
     && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* \
     && useradd --uid 1000 --user-group --create-home --home-dir /home/agent --shell /bin/bash agent \
     && usermod --password '*' agent \
-    && mkdir -p /etc/hermes-sandbox/ssh
+    && mkdir -p /etc/hermes-sandbox/ssh \
+    && mkdir -p /opt \
+    && ln -s /home/agent /opt/data
 
 COPY sshd_config /etc/ssh/sshd_config
 
