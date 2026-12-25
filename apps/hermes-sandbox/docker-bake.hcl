@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // Bump by hand with each change to this image.
-  default = "1.1.0"
+  default = "1.1.1"
 }
 
 variable "SOURCE" {
